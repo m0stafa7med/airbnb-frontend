@@ -3,6 +3,7 @@ import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import {InputTextModule} from "primeng/inputtext";
 import {ButtonModule} from "primeng/button";
 import {NewListingPicture} from "../../../model/picture.model";
+import {compressImage} from "./compress-image";
 
 @Component({
   selector: 'app-picture-step',
@@ -29,22 +30,29 @@ export class PictureStepComponent {
     return htmlInputTarget.files;
   }
 
-  onUploadNewPicture(target: EventTarget | null) {
+  async onUploadNewPicture(target: EventTarget | null) {
     const picturesFileList = this.extractFileFromTarget(target);
-    if(picturesFileList !== null) {
-      for(let i = 0 ; i < picturesFileList.length; i++) {
-        const picture = picturesFileList.item(i);
-        if (picture !== null) {
-          const displayPicture: NewListingPicture = {
-            file: picture,
-            urlDisplay: URL.createObjectURL(picture)
-          }
-          this.pictures().push(displayPicture);
-        }
-      }
-      this.picturesChange.emit(this.pictures());
-      this.validatePictures();
+    if (picturesFileList === null) return;
+
+    const incoming: File[] = [];
+    for (let i = 0; i < picturesFileList.length; i++) {
+      const picture = picturesFileList.item(i);
+      if (picture !== null) incoming.push(picture);
     }
+
+    // Compress in parallel — large PNG screenshots (3-5 MB each) become
+    // ~300-500 KB JPEGs, keeping the multipart payload small enough to
+    // fit comfortably in the reverse-proxy upload window.
+    const compressed = await Promise.all(incoming.map(file => compressImage(file)));
+
+    for (const file of compressed) {
+      this.pictures().push({
+        file,
+        urlDisplay: URL.createObjectURL(file),
+      });
+    }
+    this.picturesChange.emit(this.pictures());
+    this.validatePictures();
   }
 
   private validatePictures() {
