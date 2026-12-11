@@ -30,7 +30,18 @@ export interface CreatedListing {
 export interface DisplayPicture {
   file?: string,
   fileContentType?: string,
-  isCover?: boolean
+  isCover?: boolean,
+  url?: string
+}
+
+/**
+ * CSS background-image value for a picture. The API now returns a cacheable
+ * image URL; inline base64 is kept only as a fallback.
+ */
+export function pictureBackground(picture: DisplayPicture | undefined): string {
+  if (!picture) return 'none';
+  if (picture.url) return `url("${picture.url}")`;
+  return `url(data:${picture.fileContentType};base64,${picture.file})`;
 }
 
 export interface CardListing {

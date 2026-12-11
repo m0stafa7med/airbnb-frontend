@@ -1,5 +1,5 @@
 import {Component, effect, EventEmitter, inject, input, Output} from '@angular/core';
-import {CardListing} from "../../landlord/model/listing.model";
+import {CardListing, pictureBackground} from "../../landlord/model/listing.model";
 import {Router} from "@angular/router";
 import {CategoryService} from "../../layout/navbar/category/category.service";
 import {CountryService} from "../../landlord/properties-create/step/location-step/country.service";
@@ -19,6 +19,8 @@ import {BookedListing} from "../../tenant/booking.model";
   styleUrl: './card-listing.component.scss'
 })
 export class CardListingComponent {
+
+  protected readonly pictureBackground = pictureBackground;
 
   listing = input.required<CardListing | BookedListing>();
   cardMode = input<"landlord" | "booking">();

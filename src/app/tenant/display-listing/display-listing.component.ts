@@ -3,7 +3,7 @@ import {TenantListingService} from "../tenant-listing.service";
 import {ActivatedRoute} from "@angular/router";
 import {CategoryService} from "../../layout/navbar/category/category.service";
 import {CountryService} from "../../landlord/properties-create/step/location-step/country.service";
-import {DisplayPicture, Listing} from "../../landlord/model/listing.model";
+import {DisplayPicture, Listing, pictureBackground} from "../../landlord/model/listing.model";
 import {Category} from "../../layout/navbar/category/category.model";
 import {map} from "rxjs";
 import {NgClass} from "@angular/common";
@@ -25,6 +25,8 @@ import {BookDateComponent} from "../booking-date/booking-date.component";
   styleUrl: './display-listing.component.scss'
 })
 export class DisplayListingComponent implements OnInit, OnDestroy {
+
+  protected readonly pictureBackground = pictureBackground;
 
   tenantListingService = inject(TenantListingService);
   activatedRoute = inject(ActivatedRoute);
