@@ -1,7 +1,7 @@
 @if (listing && !loading) {
   <h1>{{ listing.description.title.value }}</h1>
   <div class="gallery">
-    @for (picture of listing.pictures; track picture.url ?? $index; let index = $index) {
+    @for (picture of listing.pictures; track $index; let index = $index) {
       <div class="border-1 border-transparent bg-cover bg-center bg-no-repeat h-full w-full"
            [class.cover]="picture.isCover"
            [ngClass]="'gallery-picture-'+ (index + 1)"
