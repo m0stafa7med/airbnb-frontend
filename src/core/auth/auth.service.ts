@@ -3,7 +3,7 @@ import {HttpClient, HttpParams, HttpStatusCode} from "@angular/common/http";
 import {User} from "../model/user.model";
 import {State} from "../model/state.model";
 import {environment} from "../../environments/environment";
-import {combineLatest, filter, Observable, of, switchMap, take} from "rxjs";
+import {catchError, combineLatest, filter, from, Observable, of, switchMap, take} from "rxjs";
 import {AuthService as Auth0Service} from "@auth0/auth0-angular";
 import {toSignal} from "@angular/core/rxjs-interop";
 
@@ -80,7 +80,17 @@ export class AuthService {
           return of({email: this.notConnected} as User);
         }
         const params = new HttpParams().set('forceResync', forceResync);
-        return this.http.get<User>(`${environment.API_URL}/auth/get-authenticated-user`, {params});
+        const getUser = () => this.http.get<User>(`${environment.API_URL}/auth/get-authenticated-user`, {params});
+        if (!forceResync) {
+          return getUser();
+        }
+        // Roles live in the access token. After the backend changes them in
+        // Auth0 (e.g. first listing -> ROLE_LANDLORD), the cached token is
+        // stale, so fetch a fresh one before re-syncing the user.
+        return from(this.auth0.getAccessTokenSilently({cacheMode: 'off'})).pipe(
+          catchError(() => of(null)),
+          switchMap(() => getUser())
+        );
       })
     );
   }
